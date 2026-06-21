@@ -6,6 +6,9 @@ import Konva from 'konva';
 import { useCanvasStore } from '@/stores/canvas-store';
 import { useCanvasInteraction } from '@/hooks/useCanvasInteraction';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useCollaborationSafe } from '@/lib/collaboration/collaboration-context';
+import { useYjsBinding } from '@/hooks/useYjsBinding';
+import { LiveCursors, RemoteSelections } from '@/components/collaboration/LiveCursors';
 import {
   screenToCanvas, getVisibleBounds, isElementVisible,
   generateGridPoints,
@@ -24,11 +27,20 @@ interface CanvasProps {
   boardId: string;
   width: number;
   height: number;
+  token?: string;
 }
 
-export function Canvas({ boardId, width, height }: CanvasProps) {
+export function Canvas({ boardId, width, height, token = 'demo-token' }: CanvasProps) {
   const stageRef = useRef<Konva.Stage>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Collaboration
+  const collab = useCollaborationSafe();
+  const collabDoc = collab?.doc ?? null;
+  const isSynced = collab?.isSynced ?? false;
+
+  // Bind Yjs doc to Zustand store
+  useYjsBinding({ doc: collabDoc, isSynced });
 
   const {
     elements, layers, selectedElementIds, transform, grid, snap,
@@ -48,6 +60,43 @@ export function Canvas({ boardId, width, height }: CanvasProps) {
   useEffect(() => {
     setViewport({ width, height });
   }, [width, height, setViewport]);
+
+  // Broadcast cursor position to collaborators
+  const broadcastCursor = useCallback((pointerX: number, pointerY: number) => {
+    if (!collab?.isConnected) return;
+    const canvasPoint = screenToCanvas(pointerX, pointerY, transform);
+    collab.setLocalCursor({
+      x: pointerX,
+      y: pointerY,
+      canvasX: canvasPoint.x,
+      canvasY: canvasPoint.y,
+    });
+  }, [collab, transform]);
+
+  // Broadcast selection changes
+  useEffect(() => {
+    if (collab?.isConnected) {
+      collab.setLocalSelection(selectedElementIds);
+    }
+  }, [selectedElementIds, collab]);
+
+  // Broadcast tool changes
+  useEffect(() => {
+    if (collab?.isConnected) {
+      collab.setLocalTool(tool.activeTool);
+    }
+  }, [tool.activeTool, collab]);
+
+  // Broadcast viewport changes
+  useEffect(() => {
+    if (collab?.isConnected) {
+      collab.setLocalViewport({
+        x: transform.x,
+        y: transform.y,
+        scale: transform.scale,
+      });
+    }
+  }, [transform.x, transform.y, transform.scale, collab]);
 
   // Filter visible elements for performance
   const visibleElements = useMemo(() => {
@@ -121,6 +170,9 @@ export function Canvas({ boardId, width, height }: CanvasProps) {
     const pointer = stage.getPointerPosition();
     if (!pointer) return;
 
+    // Broadcast cursor to collaborators
+    broadcastCursor(pointer.x, pointer.y);
+
     // Panning
     if (useCanvasStore.getState().isPanning && useCanvasStore.getState().dragStart) {
       const dragStart = useCanvasStore.getState().dragStart!;
@@ -142,7 +194,6 @@ export function Canvas({ boardId, width, height }: CanvasProps) {
       const start = useCanvasStore.getState().dragStart!;
       const w = canvasPoint.x - start.x;
       const h = canvasPoint.y - start.y;
-      // Shape preview is handled by DrawingPreview component
       return;
     }
 
@@ -157,7 +208,7 @@ export function Canvas({ boardId, width, height }: CanvasProps) {
         endY: canvasPoint.y,
       });
     }
-  }, [isDrawing, currentPoints, tool.activeTool, transform, pan, setDragStart, setSelectionBox]);
+  }, [isDrawing, currentPoints, tool.activeTool, transform, pan, setDragStart, setSelectionBox, broadcastCursor]);
 
   const handleMouseUp = useCallback(() => {
     const state = useCanvasStore.getState();
@@ -399,6 +450,11 @@ export function Canvas({ boardId, width, height }: CanvasProps) {
           })}
         </Layer>
 
+        {/* Remote Selections Layer */}
+        <Layer listening={false}>
+          <RemoteSelections elements={visibleElements} transform={transform} />
+        </Layer>
+
         {/* Drawing Preview Layer */}
         <Layer listening={false}>
           <DrawingPreview
@@ -422,7 +478,12 @@ export function Canvas({ boardId, width, height }: CanvasProps) {
           <AlignmentGuides guides={alignmentGuides} transform={transform} />
         </Layer>
 
-        {/* Remote Cursors */}
+        {/* Live Cursors (Yjs-aware) */}
+        <Layer listening={false}>
+          <LiveCursors cursors={transform} />
+        </Layer>
+
+        {/* Legacy Remote Cursors (Socket.IO fallback) */}
         <Layer listening={false}>
           <RemoteCursors cursors={remoteCursors} transform={transform} />
         </Layer>
@@ -432,6 +493,22 @@ export function Canvas({ boardId, width, height }: CanvasProps) {
       <div className="absolute bottom-4 right-4 bg-surface-800/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs font-mono">
         {Math.round(transform.scale * 100)}%
       </div>
+
+      {/* Connection status */}
+      {collab && (
+        <div className="absolute top-4 right-4 flex items-center gap-2">
+          <span className={`w-2 h-2 rounded-full ${
+            collab.isSynced ? 'bg-green-500' :
+            collab.isConnected ? 'bg-yellow-500 animate-pulse' :
+            'bg-red-500'
+          }`} />
+          <span className="text-xs text-surface-400">
+            {collab.isSynced ? `${collab.onlineUsers.length} online` :
+             collab.isConnected ? 'Connecting...' :
+             'Offline'}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

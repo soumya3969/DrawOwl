@@ -6,6 +6,8 @@ import { useParams } from 'next/navigation';
 import { Toolbar } from '@/components/toolbar/Toolbar';
 import { PropertiesPanel } from '@/components/properties/PropertiesPanel';
 import { LayersPanel } from '@/components/layers/LayersPanel';
+import { UserPresenceBar, ConnectionStatusBar } from '@/components/collaboration/UserPresence';
+import { CollaborationProvider } from '@/lib/collaboration/collaboration-context';
 import { useCanvasStore } from '@/stores/canvas-store';
 
 const Canvas = dynamic(
@@ -22,6 +24,9 @@ export default function BoardPage() {
   const boardId = params.boardId as string;
   const [dimensions, setDimensions] = useState({ width: 1920, height: 1080 });
   const reset = useCanvasStore((s) => s.reset);
+
+  const socketUrl = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:4000';
+  const collabToken = 'demo-token'; // TODO: Get from auth session
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -41,22 +46,31 @@ export default function BoardPage() {
   }, [boardId, reset]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-surface-950 overflow-hidden">
-      <header className="h-12 bg-surface-900 border-b border-surface-700 flex items-center px-4 justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-              <span className="text-white text-xs font-bold">D</span>
+    <CollaborationProvider
+      boardId={boardId}
+      token={collabToken}
+      socketUrl={socketUrl}
+      userName="User"
+      userColor="#3b82f6"
+    >
+      <div className="h-screen w-screen flex flex-col bg-surface-950 overflow-hidden">
+        <header className="h-12 bg-surface-900 border-b border-surface-700 flex items-center px-4 justify-between shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                <span className="text-white text-xs font-bold">D</span>
+              </div>
+              <span className="font-semibold text-white">DrawFlow</span>
             </div>
-            <span className="font-semibold text-white">DrawFlow</span>
+            <span className="text-surface-600">|</span>
+            <span className="text-sm text-surface-400">Board: {boardId}</span>
           </div>
-          <span className="text-surface-600">|</span>
-          <span className="text-sm text-surface-400">Board: {boardId}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors">
-            Share
-          </button>
+          <div className="flex items-center gap-3">
+            <UserPresenceBar />
+            <button className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors">
+              Share
+            </button>
+          </div>
         </div>
       </header>
 
