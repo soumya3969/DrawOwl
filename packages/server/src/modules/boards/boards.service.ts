@@ -187,6 +187,41 @@ export class BoardsService {
     });
   }
 
+  async duplicateDeep(boardId: string, userId: string, workspaceId: string, folderId?: string | null): Promise<Board> {
+    const board = await this.findOne(boardId, userId);
+
+    const newBoard = this.boardRepo.create({
+      id: uuidv4(),
+      workspaceId,
+      folderId: folderId || null,
+      title: `${board.title} (Copy)`,
+      description: board.description,
+      content: JSON.parse(JSON.stringify(board.content)),
+      settings: JSON.parse(JSON.stringify(board.settings)),
+      visibility: 'private',
+      status: 'active',
+      version: 1,
+      createdById: userId,
+      lastEditedById: userId,
+      lastEditedAt: new Date().toISOString(),
+      tags: [...board.tags],
+    });
+
+    const saved = await this.boardRepo.save(newBoard);
+
+    // Add creator as owner collaborator
+    const collab = this.collaboratorRepo.create({
+      id: uuidv4(),
+      boardId: saved.id,
+      userId,
+      role: 'owner',
+      addedById: userId,
+    });
+    await this.collaboratorRepo.save(collab);
+
+    return saved;
+  }
+
   async getVersions(boardId: string, userId: string): Promise<BoardVersion[]> {
     await this.findOne(boardId, userId); // access check
     return this.versionRepo.find({
@@ -264,5 +299,155 @@ export class BoardsService {
       where: { boardId, userId, role: 'owner' },
     });
     return !!collab;
+  }
+
+  // ========================================
+  // Sharing & Visibility
+  // ========================================
+
+  async updateVisibility(
+    boardId: string, userId: string, visibility: string, password?: string,
+  ): Promise<Board> {
+    const board = await this.findOne(boardId, userId);
+    const canManage = board.createdById === userId || await this.isOwner(boardId, userId);
+    if (!canManage) throw new ForbiddenException('Only owners can change visibility');
+
+    board.visibility = visibility;
+
+    if (visibility === 'password-protected' && password) {
+      const bcrypt = await import('bcrypt');
+      board.passwordHash = await bcrypt.hash(password, 12);
+    } else if (visibility !== 'password-protected') {
+      board.passwordHash = null;
+    }
+
+    return this.boardRepo.save(board);
+  }
+
+  async verifyBoardAccess(boardId: string, password?: string): Promise<boolean> {
+    const board = await this.boardRepo.findOne({ where: { id: boardId } });
+    if (!board) return false;
+
+    if (board.visibility === 'public') return true;
+    if (board.visibility !== 'password-protected') return false;
+    if (!password || !board.passwordHash) return false;
+
+    const bcrypt = await import('bcrypt');
+    return bcrypt.compare(password, board.passwordHash);
+  }
+
+  async getPublicBoard(boardId: string): Promise<Board | null> {
+    const board = await this.boardRepo.findOne({
+      where: { id: boardId, visibility: 'public', status: 'active' },
+    });
+    return board;
+  }
+
+  // ========================================
+  // Archive / Unarchive
+  // ========================================
+
+  async archive(boardId: string, userId: string): Promise<Board> {
+    const board = await this.findOne(boardId, userId);
+    const canEdit = await this.canEdit(boardId, userId);
+    if (!canEdit) throw new ForbiddenException('No edit access');
+
+    board.status = 'archived';
+    board.archivedAt = new Date().toISOString();
+    return this.boardRepo.save(board);
+  }
+
+  async unarchive(boardId: string, userId: string): Promise<Board> {
+    const board = await this.findOne(boardId, userId);
+    const canEdit = await this.canEdit(boardId, userId);
+    if (!canEdit) throw new ForbiddenException('No edit access');
+
+    board.status = 'active';
+    board.archivedAt = null;
+    return this.boardRepo.save(board);
+  }
+
+  async getArchivedBoards(userId: string, workspaceId: string): Promise<Board[]> {
+    return this.boardRepo
+      .createQueryBuilder('board')
+      .leftJoin('board.collaborators', 'collab')
+      .where('board.workspace_id = :workspaceId', { workspaceId })
+      .andWhere('board.status = :status', { status: 'archived' })
+      .andWhere('(board.created_by = :userId OR collab.user_id = :userId)', { userId })
+      .orderBy('board.archived_at', 'DESC')
+      .getMany();
+  }
+
+  // ========================================
+  // Enhanced Duplicate (deep copy with content)
+  // ========================================
+
+  async duplicateDeep(boardId: string, userId: string, workspaceId: string, folderId?: string | null): Promise<Board> {
+    const board = await this.findOne(boardId, userId);
+
+    const newBoard = this.boardRepo.create({
+      id: uuidv4(),
+      workspaceId,
+      folderId: folderId || null,
+      title: `${board.title} (Copy)`,
+      description: board.description,
+      content: JSON.parse(JSON.stringify(board.content)),
+      settings: JSON.parse(JSON.stringify(board.settings)),
+      visibility: 'private',
+      status: 'active',
+      version: 1,
+      createdById: userId,
+      lastEditedById: userId,
+      lastEditedAt: new Date().toISOString(),
+      tags: [...board.tags],
+    });
+
+    const saved = await this.boardRepo.save(newBoard);
+
+    // Add creator as owner collaborator
+    const collab = this.collaboratorRepo.create({
+      id: uuidv4(),
+      boardId: saved.id,
+      userId,
+      role: 'owner',
+      addedById: userId,
+    });
+    await this.collaboratorRepo.save(collab);
+
+    return saved;
+  }
+
+  // ========================================
+  // Search
+  // ========================================
+
+  async searchBoards(
+    userId: string, workspaceId: string, query: string,
+  ): Promise<Board[]> {
+    return this.boardRepo
+      .createQueryBuilder('board')
+      .leftJoin('board.collaborators', 'collab')
+      .where('board.workspace_id = :workspaceId', { workspaceId })
+      .andWhere('(board.created_by = :userId OR collab.user_id = :userId)', { userId })
+      .andWhere('board.status != :status', { status: 'deleted' })
+      .andWhere(
+        '(board.title ILIKE :query OR board.description ILIKE :query OR board.tags::text ILIKE :query)',
+        { query: `%${query}%` },
+      )
+      .orderBy('board.last_edited_at', 'DESC', 'NULLS LAST')
+      .getMany();
+  }
+
+  // ========================================
+  // Board thumbnail
+  // ========================================
+
+  async updateThumbnail(boardId: string, userId: string, thumbnailUrl: string): Promise<Board> {
+    const board = await this.findOne(boardId, userId);
+    const canEdit = await this.canEdit(boardId, userId);
+    if (!canEdit) throw new ForbiddenException('No edit access');
+
+    board.thumbnailUrl = thumbnailUrl;
+    return this.boardRepo.save(board);
   }
 }

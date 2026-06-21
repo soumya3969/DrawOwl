@@ -190,3 +190,114 @@ Here's everything that was built for **DrawFlow Phase 2**:
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
 ```
+---
+
+## ✅ Phase 3 – Boards & Workspace Management: COMPLETE
+
+### 🔧 Backend Enhancements
+
+**Workspaces Service** (workspaces.service.ts – fully rewritten):
+- **Workspace CRUD**: Create, read, update, delete with slug generation, settings management
+- **Member Management**: Invite, update roles, remove members, leave workspace
+  - Role hierarchy: owner → admin → member → guest
+  - Protection against removing last owner
+- **Folder CRUD**: Create, update, delete, move with tree structure
+  - Nested folder support with cycle detection
+  - Auto-reparenting of boards and child folders on delete
+- **Board operations**: Move boards between folders, transfer between workspaces
+- **Search**: Full-text search across board titles, descriptions, tags
+- **Pagination**: Configurable page/limit with sorting (title, recent, collaborators)
+- **Stats**: Board count, member count, storage usage, recent boards
+
+**Boards Service** (enhanced with new methods):
+- **Sharing & Visibility**: `updateVisibility()`, `verifyBoardAccess()`, `getPublicBoard()`
+  - Supports: private, public, password-protected, organization
+- **Archive/Unarchive**: `archive()`, `unarchive()`, `getArchivedBoards()`
+- **Deep Duplicate**: `duplicateDeep()` – copies board with full content
+- **Search**: `searchBoards()` – full-text search
+- **Thumbnail**: `updateThumbnail()`
+
+**New DTOs**:
+- `UpdateWorkspaceDto`, `CreateFolderDto`, `UpdateFolderDto`
+- `InviteMemberDto`, `UpdateMemberRoleDto`, `UpdateVisibilityDto`
+
+**API Endpoints Added** (20+ new endpoints):
+- `GET/PATCH/DELETE /workspaces/:id` – enhanced workspace management
+- `GET /workspaces/:id/stats` – workspace statistics
+- `GET/POST /workspaces/:id/members` – member management
+- `PATCH/DELETE /workspaces/:id/members/:memberId` – role update, removal
+- `POST /workspaces/:id/leave` – leave workspace
+- `GET/POST /workspaces/:id/folders` – folder CRUD
+- `GET /workspaces/:id/folders/tree` – folder tree
+- `PATCH/DELETE /workspaces/:id/folders/:folderId` – folder update/delete
+- `POST /workspaces/:id/folders/:folderId/move` – move folder
+- `GET /workspaces/:id/boards` – paginated board listing with search
+- `POST /workspaces/:id/boards/:boardId/move` – move board to folder
+- `POST /workspaces/:id/boards/:boardId/transfer` – transfer to another workspace
+- `POST /boards/:id/duplicate-deep` – deep duplicate
+- `POST /boards/:id/archive` / `unarchive` – archive management
+- `GET /boards/archived/list` – list archived boards
+- `PATCH /boards/:id/visibility` – update visibility
+- `GET /boards/:id/public` – public board access
+- `GET/DELETE /boards/:id/collaborators` – collaborator management
+- `PATCH /boards/:id/thumbnail` – thumbnail update
+- `GET /boards/search` – search boards
+
+### 🎨 Frontend Pages & Components
+
+**Dashboard Layout** (`(dashboard)/layout.tsx`):
+- Collapsible sidebar with workspace selector
+- Navigation: Home, Boards, Starred, Archived, Trash
+- Recent boards list
+- Global search bar
+- User profile + notifications
+- Workspace switcher dropdown
+
+**Home Page** (`(dashboard)/page.tsx`):
+- Welcome section with quick actions (New Board, Templates, Import, Join)
+- Recent boards grid with workspace info and collaborator avatars
+- Starred boards sidebar
+- Weekly stats (boards created, collaborators, hours)
+
+**Workspace Page** (`workspace/[workspaceId]/page.tsx`):
+- Folder tree sidebar with expand/collapse, nested folders
+- Board grid view with thumbnails, star indicators, collaborator counts
+- List view with sortable columns
+- Search within workspace
+- Sort by: Recent, Name, Collaborators
+- View toggle: Grid / List
+- New Board modal with folder selection
+- New Folder creation
+- Empty state with CTA
+
+**Share Modal** (`ShareModal.tsx`):
+- Tabbed interface: Share / Collaborators
+- Invite by email with role selection
+- Copy share link button
+- Visibility selector (Private, Organization, Public, Password Protected)
+- Password input for password-protected boards
+- Collaborator list with role management
+
+### 🧪 Tests
+
+- **Workspaces Service Tests**: 10+ tests covering workspace CRUD, member management, folder operations, edge cases (duplicate slug, last owner protection, existing member)
+- **Collaboration Gateway Tests**: Existing tests cover Yjs sync, awareness, board save
+
+### 📊 Phase 3 API Summary
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | /workspaces | List user workspaces |
+| POST | /workspaces | Create workspace |
+| GET | /workspaces/:id/stats | Workspace statistics |
+| GET/POST | /workspaces/:id/members | List/invite members |
+| PATCH | /workspaces/:id/members/:id/role | Update member role |
+| POST | /workspaces/:id/leave | Leave workspace |
+| GET/POST | /workspaces/:id/folders | List/create folders |
+| GET | /workspaces/:id/folders/tree | Folder tree |
+| GET | /workspaces/:id/boards | Paginated board list |
+| POST | /boards/:id/duplicate-deep | Deep duplicate |
+| POST | /boards/:id/archive | Archive board |
+| PATCH | /boards/:id/visibility | Update visibility |
+| GET | /boards/search | Search boards |
+
