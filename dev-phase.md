@@ -414,3 +414,106 @@ Here's everything that was built for **DrawFlow Phase 2**:
 | GET | /attachments/board/:boardId/storage | Storage usage |
 | GET | /attachments/element/:elementId | Element attachments |
 
+---
+
+## ✅ Phase 5 – Sharing & Version History: COMPLETE
+
+### 💬 Comments System
+
+**`comments.service.ts`** – Full comment management:
+- **Threaded comments**: Create, reply, edit, delete with nested tree structure
+- **Resolve/Unresolve**: Mark comments as resolved with resolver tracking
+- **Reactions**: Add/remove emoji reactions with count aggregation
+- **Access control**: Board-level access verification, author-only edit, owner/author delete
+- **Tree building**: `buildCommentTree()` recursively assembles parent-child relationships
+- **Cascade delete**: `deleteReplies()` removes all child comments recursively
+- **Stats**: `getBoardCommentStats()` returns total/resolved/unresolved counts
+
+**`comments.controller.ts`** – REST API:
+- `POST /comments` – Create comment/reply
+- `GET /comments/board/:boardId` – Get threaded comments for board
+- `GET /comments/element/:elementId` – Get comments for specific element
+- `PATCH /comments/:id` – Edit comment
+- `DELETE /comments/:id` – Delete comment + replies
+- `POST /comments/:id/resolve` / `unresolve` – Resolve management
+- `POST /comments/:id/reactions` – Add reaction
+- `DELETE /comments/:id/reactions/:emoji` – Remove reaction
+- `GET /comments/:id/reactions` – Get reaction summary
+- `GET /comments/board/:boardId/stats` – Comment statistics
+
+**`CommentsPanel.tsx`** – Slide-out panel:
+- Threaded comment display with expand/collapse
+- Inline reply input
+- Quick reaction picker (👍 ❤️ 😂 🎉 👀 🔥)
+- Resolve/delete actions with permission checks
+- Resolved comments section with toggle
+- Real-time comment count badge
+- User avatars with initials
+
+### 📜 Version History
+
+**`versions.service.ts`** – Complete version management:
+- **Create snapshots**: `create()` saves board content as JSONB snapshot with version number
+- **Auto-save**: `autoSave()` creates/updates auto-save versions (5-minute dedup window)
+- **Restore**: `restore()` reverts board to any previous version (saves current state first)
+- **Compare**: `compare()` diffs two versions (added/removed/modified elements)
+- **Cleanup**: `cleanup()` keeps last N versions, `cleanupOld()` removes versions older than N days
+- **Query**: `findByBoard()` with pagination, `getByVersionNumber()` for specific version
+
+**`VersionHistory.tsx`** – Timeline UI:
+- Visual timeline with dots and connecting lines
+- Current version indicator
+- Version list with summary, author, timestamp
+- Preview and restore actions per version
+- Compare mode: select two versions to diff
+- Restore confirmation dialog
+
+### 📋 Audit Logging
+
+**`audit.service.ts`** – Comprehensive activity tracking:
+- **Log entries**: `log()` records any action with user, entity, old/new values, IP, user agent
+- **Query**: `query()` with filters (workspace, board, user, action, entity type, date range, pagination)
+- **Activity feeds**: `getBoardActivity()`, `getWorkspaceActivity()`, `getUserActivity()`
+- **Cleanup**: `cleanup()` removes entries older than N days (default 90)
+
+**`audit.controller.ts`** – REST API:
+- `GET /audit` – Query logs with filters
+- `GET /audit/board/:boardId` – Board activity feed
+- `GET /audit/workspace/:workspaceId` – Workspace activity feed
+- `GET /audit/user/:userId` – User activity feed
+
+### 🔗 Enhanced Sharing (from Phase 3+4)
+
+The sharing system now includes:
+- **Visibility levels**: private, organization, public, password-protected
+- **Password protection**: `updateVisibility()` with bcrypt password hashing
+- **Public board access**: `getPublicBoard()` for unauthenticated access
+- **Board invites**: `addCollaborator()` with role assignment (owner/editor/viewer/commenter)
+- **Share modal**: Link copying, visibility selector, collaborator management
+- **Signed URLs**: R2 file access with time-limited signed download URLs
+
+### 🧪 Tests
+
+- **Comments Service Tests**: 7+ tests covering create, reply, update permissions, resolve/unresolve, stats
+- **Versions Service Tests**: 6+ tests covering create, restore, compare, auto-save, permissions
+
+### 📊 Phase 5 API Summary
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | /comments | Create comment/reply |
+| GET | /comments/board/:boardId | Threaded comments |
+| PATCH | /comments/:id | Edit comment |
+| DELETE | /comments/:id | Delete + replies |
+| POST | /comments/:id/resolve | Resolve comment |
+| POST | /comments/:id/reactions | Add reaction |
+| GET | /audit | Query audit logs |
+| GET | /audit/board/:boardId | Board activity |
+
+**All 5 phases of DrawOwl are now complete!** The platform includes:
+
+- ✅ **Phase 1**: Canvas engine with infinite canvas, drawing tools, shapes, text, layers, grouping, undo/redo
+- ✅ **Phase 2**: Real-time collaboration with Yjs CRDT, Socket.IO, awareness, offline support
+- ✅ **Phase 3**: Workspace/board/folder management, member roles, search, pagination
+- ✅ **Phase 4**: File upload (R2), export (PNG/JPG/SVG/PDF/JSON), import (JSON/SVG/Excalidraw), embeds
+- ✅ **Phase 5**: Version history, comments with threads/reactions, audit logging, enhanced sharing
