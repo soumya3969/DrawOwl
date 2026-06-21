@@ -301,3 +301,116 @@ Here's everything that was built for **DrawFlow Phase 2**:
 | PATCH | /boards/:id/visibility | Update visibility |
 | GET | /boards/search | Search boards |
 
+---
+
+## ✅ Phase 4 – File & Document Support: COMPLETE
+
+### ☁️ Cloudflare R2 Storage Service
+
+**`storage.service.ts`** – Complete R2 integration:
+- **Signed URL generation** for direct browser-to-R2 uploads/downloads
+- **File operations**: upload, download, delete, copy, exists check, metadata
+- **File validation**: MIME type checking, size limits per category (10MB images, 50MB docs, 100MB media)
+- **Supported formats**: PNG, JPG, JPEG, SVG, WEBP, GIF, PDF, DOCX, XLSX, PPTX, MP4, MP3
+- **Board file management**: `deleteBoardFiles()`, `duplicateBoardFiles()` with key mapping
+- **File key organization**: `boards/{boardId}/{category}/{uuid}/{filename}`
+- **Public URL generation** with custom domain support
+
+### 📎 Attachments Service & Controller
+
+**`attachments.service.ts`** – Full attachment lifecycle:
+- **Signed URL upload flow**: `getSignedUploadUrl()` → client uploads → `confirmUpload()`
+- **Direct upload** endpoint for smaller files
+- **CRUD operations**: create, find, findOne, delete with access control
+- **Download URLs**: `getAttachmentWithDownloadUrl()` with signed download links
+- **Board-level operations**: `getBoardAttachments()`, `getBoardStorageUsage()`, `deleteBoardAttachments()`
+- **Element-level operations**: `getElementAttachments()` for canvas element file associations
+- **Storage tracking**: Automatic board storage usage calculation by file type
+- **Duplicate support**: `duplicateBoardAttachments()` copies files in R2 with new keys
+
+**`attachments.controller.ts`** – REST API:
+- `POST /attachments/upload-url` – Get signed upload URL
+- `POST /attachments/confirm-upload` – Confirm R2 upload
+- `POST /attachments/upload` – Direct file upload
+- `GET /attachments` – List with pagination, filtering by board/element/type
+- `GET /attachments/:id/download` – Get signed download URL
+- `DELETE /attachments/:id` – Delete file + R2 object
+- `GET /attachments/board/:boardId` – Board attachments
+- `GET /attachments/board/:boardId/storage` – Storage usage stats
+- `GET /attachments/element/:elementId` – Element attachments
+
+### 🎨 Frontend File Upload
+
+**`useFileUpload.ts`** – Upload hook:
+- 3-step upload: request signed URL → upload to R2 → confirm
+- Progress tracking via XMLHttpRequest
+- Multi-file upload support
+- File validation (type + size)
+- Error handling with retry capability
+
+**`FileUploader.tsx`** – Drag-and-drop component:
+- `react-dropzone` integration with visual feedback
+- Image preview thumbnails
+- Upload progress bars per file
+- File type icons (image, video, audio, document)
+- Retry failed uploads
+- Compact mode for inline use
+- File list with remove/retry actions
+
+### 📤 Export System
+
+**`export-engine.ts`** – Multi-format export:
+- **PNG/JPG/WEBP**: `exportToDataURL()` via Konva's `toDataURL()` with quality, scale, transparency
+- **SVG**: `exportToSVG()` – Custom SVG generation from canvas elements (rect, circle, ellipse, text, path, line)
+- **JSON**: `exportToJSON()` – DrawFlow-native format with metadata
+- **PDF**: `exportToPDF()` – Browser print-based PDF generation
+- **Options**: quality, scale (1x-4x), transparent background, selected-only, crop-to-content, custom background color
+- **Download helper**: `downloadFile()` handles data URLs, strings, and blobs
+
+**`ExportModal.tsx`** – Export UI:
+- Format selector (PNG, JPG, SVG, WEBP, PDF, JSON) with icons
+- Quality slider (10-100%)
+- Scale selector (1x, 2x, 3x, 4x)
+- Transparency toggle (PNG/WEBP)
+- Background color picker
+- Selected-only and crop-to-content checkboxes
+- Error display
+
+### 📥 Import System
+
+**`import-engine.ts`** – Multi-format import:
+- **JSON**: `importFromJSON()` – Native DrawFlow format with position offset
+- **SVG**: `importFromSVG()` – Parses rect, circle, ellipse, text, path elements into canvas elements
+- **Excalidraw**: `importFromExcalidraw()` – Converts Excalidraw elements (rectangle, diamond, ellipse, text, freedraw, line, arrow)
+- **Auto-detection**: `detectImportFormat()` from file extension and MIME type
+- **Position offset**: Places imported content at specified position
+
+### 🔗 Embed System
+
+**`EmbedModal.tsx`** – Content embedding:
+- **Supported platforms**: YouTube, Loom, Figma, Google Docs, Google Sheets, Notion
+- **URL detection**: Automatic provider detection from URL patterns
+- **Embed URL generation**: Platform-specific embed URLs (e.g., YouTube `embed/` format)
+- **Thumbnail extraction**: YouTube thumbnail auto-detection
+- **Custom title**: Optional title override
+- **Generic iframe**: Fallback for any embeddable URL
+
+### 🧪 Tests
+
+- **Attachments Service Tests**: 7+ tests covering signed URLs, CRUD, delete permissions, storage calculation
+- **Export Engine Tests**: 10+ tests covering SVG export (rect, circle, text, background), JSON export (filtering, metadata), download helper
+
+### 📊 Phase 4 API Summary
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | /attachments/upload-url | Get signed R2 upload URL |
+| POST | /attachments/confirm-upload | Confirm R2 upload |
+| POST | /attachments/upload | Direct file upload |
+| GET | /attachments | List with filters |
+| GET | /attachments/:id/download | Get signed download URL |
+| DELETE | /attachments/:id | Delete attachment |
+| GET | /attachments/board/:boardId | Board attachments |
+| GET | /attachments/board/:boardId/storage | Storage usage |
+| GET | /attachments/element/:elementId | Element attachments |
+
