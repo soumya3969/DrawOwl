@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas-bg: #ffffff;
+  --canvas-grid: #e5e7eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Canvas cursor styles */
+.canvas-cursor-select { cursor: default; }
+.canvas-cursor-pan { cursor: grab; }
+.canvas-cursor-pan:active { cursor: grabbing; }
+.canvas-cursor-pencil { cursor: crosshair; }
+.canvas-cursor-eraser { cursor: cell; }
+.canvas-cursor-text { cursor: text; }
+
+/* Konva stage fix for React 19 */
+.konvajs-content {
+  position: relative !important;
+}
+
+/* Color picker overrides */
+.react-colorful {
+  width: 100% !important;
+  height: 160px !important;
+}
+
+.react-colorful__saturation {
+  border-radius: 6px 6px 0 0 !important;
+}
+
+.react-colorful__hue {
+  border-radius: 0 0 6px 6px !important;
+  height: 16px !important;
+}
+
+.react-colorful__pointer {
+  width: 18px !important;
+  height: 18px !important;
+}

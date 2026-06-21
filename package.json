@@ -1,0 +1,30 @@
+{
+  "name": "drawflow",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Production-ready collaborative whiteboard platform",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:web\"",
+    "dev:web": "npm --prefix packages/web run dev",
+    "dev:server": "npm --prefix packages/server run start:dev",
+    "build": "npm run build:shared && npm run build:server && npm run build:web",
+    "build:web": "npm --prefix packages/web run build",
+    "build:server": "npm --prefix packages/server run build",
+    "build:shared": "npm --prefix packages/shared run build",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "db:migrate": "npm --prefix packages/server run migration:run",
+    "db:generate": "npm --prefix packages/server run migration:generate",
+    "db:seed": "npm --prefix packages/server run seed"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
