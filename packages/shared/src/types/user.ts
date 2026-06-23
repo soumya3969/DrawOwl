@@ -74,7 +74,7 @@ export interface JWTPayload {
   sub: string;
   email: string;
   name: string;
-  role: UserRole;
+  role?: UserRole;
   workspaceId?: string;
   boardId?: string;
   iat: number;

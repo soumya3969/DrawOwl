@@ -84,7 +84,7 @@ export function exportToDataURL(
     mimeType,
     quality: transparent ? 1 : quality,
     backgroundColor: transparent ? undefined : (backgroundColor || '#ffffff'),
-  });
+  } as any);
 }
 
 // ---- Export to Blob ----

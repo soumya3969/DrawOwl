@@ -17,7 +17,9 @@ export function FreehandRenderer({ element, isSelected, onSelect }: FreehandRend
     onSelect(e.evt.shiftKey);
   }, [onSelect]);
 
-  const points = element.points.flatMap((p) => [p.x, p.y]);
+  const points = Array.isArray(element.points)
+    ? element.points.flatMap((p) => [p.x, p.y])
+    : Object.values(element.points || {}).flatMap((p: any) => [p.x, p.y]);
 
   return (
     <Line

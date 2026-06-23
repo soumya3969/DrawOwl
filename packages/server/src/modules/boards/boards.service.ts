@@ -2,7 +2,7 @@ import {
   Injectable, NotFoundException, ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { Board } from './entities/board.entity';
 import { BoardVersion } from './entities/board-version.entity';
@@ -376,45 +376,6 @@ export class BoardsService {
       .andWhere('(board.created_by = :userId OR collab.user_id = :userId)', { userId })
       .orderBy('board.archived_at', 'DESC')
       .getMany();
-  }
-
-  // ========================================
-  // Enhanced Duplicate (deep copy with content)
-  // ========================================
-
-  async duplicateDeep(boardId: string, userId: string, workspaceId: string, folderId?: string | null): Promise<Board> {
-    const board = await this.findOne(boardId, userId);
-
-    const newBoard = this.boardRepo.create({
-      id: uuidv4(),
-      workspaceId,
-      folderId: folderId || null,
-      title: `${board.title} (Copy)`,
-      description: board.description,
-      content: JSON.parse(JSON.stringify(board.content)),
-      settings: JSON.parse(JSON.stringify(board.settings)),
-      visibility: 'private',
-      status: 'active',
-      version: 1,
-      createdById: userId,
-      lastEditedById: userId,
-      lastEditedAt: new Date().toISOString(),
-      tags: [...board.tags],
-    });
-
-    const saved = await this.boardRepo.save(newBoard);
-
-    // Add creator as owner collaborator
-    const collab = this.collaboratorRepo.create({
-      id: uuidv4(),
-      boardId: saved.id,
-      userId,
-      role: 'owner',
-      addedById: userId,
-    });
-    await this.collaboratorRepo.save(collab);
-
-    return saved;
   }
 
   // ========================================

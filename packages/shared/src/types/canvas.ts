@@ -380,13 +380,14 @@ export type ExportFormat = 'png' | 'jpg' | 'svg' | 'webp' | 'pdf' | 'json';
 
 export interface ExportOptions {
   format: ExportFormat;
-  quality: number;
-  scale: number;
-  backgroundColor: string;
-  transparent: boolean;
-  selectedOnly: boolean;
-  padding: number;
-  cropToContent: boolean;
+  quality?: number;
+  scale?: number;
+  backgroundColor?: string;
+  transparent?: boolean;
+  selectedOnly?: boolean;
+  selectedElementIds?: string[];
+  padding?: number;
+  cropToContent?: boolean;
 }
 
 // ---- Import ----

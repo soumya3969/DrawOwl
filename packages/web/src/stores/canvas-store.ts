@@ -250,7 +250,7 @@ export const useCanvasStore = create<CanvasStore>()(
     updateElement: (id, updates) => {
       set((s) => ({
         elements: s.elements.map((el) =>
-          el.id === id ? { ...el, ...updates, updatedAt: new Date().toISOString() } : el,
+          el.id === id ? { ...el, ...updates, updatedAt: new Date().toISOString() } as CanvasElement : el,
         ),
       }));
     },

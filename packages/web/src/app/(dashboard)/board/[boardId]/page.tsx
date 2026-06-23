@@ -71,8 +71,7 @@ export default function BoardPage() {
               Share
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
       <div className="flex flex-1 overflow-hidden">
         <LayersPanel />
@@ -83,5 +82,6 @@ export default function BoardPage() {
         <PropertiesPanel />
       </div>
     </div>
+    </CollaborationProvider>
   );
 }

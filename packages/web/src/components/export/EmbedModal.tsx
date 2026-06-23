@@ -7,7 +7,7 @@
 
 import React, { useState } from 'react';
 import {
-  X, Link, Youtube, Globe, FileText, Check, AlertCircle,
+  X, Link, Video as Youtube, Globe, FileText, Check, AlertCircle,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 

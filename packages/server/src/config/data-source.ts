@@ -1,9 +1,12 @@
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { config } from 'dotenv';
 
-config();
+import { resolve } from 'path';
+
+config({ path: resolve(process.cwd(), '../../.env') });
 
 const isProduction = process.env.NODE_ENV === 'production';
+const isNeon = process.env.DATABASE_URL?.includes('neon.tech');
 
 export const dataSourceOptions: DataSourceOptions = {
   type: 'postgres',
@@ -12,7 +15,7 @@ export const dataSourceOptions: DataSourceOptions = {
   migrations: [__dirname + '/../database/migrations/*{.ts,.js}'],
   synchronize: false,
   logging: !isProduction,
-  ssl: isProduction ? { rejectUnauthorized: false } : false,
+  ssl: (isProduction || isNeon) ? { rejectUnauthorized: false } : false,
   extra: {
     max: 20,
     idleTimeoutMillis: 30000,

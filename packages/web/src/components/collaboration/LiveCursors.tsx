@@ -6,7 +6,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Group, Line, Text, Circle } from 'react-konva';
+import { Group, Line, Text, Circle, Rect } from 'react-konva';
 import { useCollaborationSafe } from '@/lib/collaboration/collaboration-context';
 import type { CanvasTransform } from '@drawflow/shared';
 

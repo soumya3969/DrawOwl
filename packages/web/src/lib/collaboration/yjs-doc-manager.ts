@@ -33,7 +33,7 @@ export function createBoardDoc(): Y.Doc {
 
 export function getElementMap(doc: Y.Doc, elementId: string): Y.Map<any> | undefined {
   const elements = doc.getMap('elements');
-  return elements.get(elementId);
+  return elements.get(elementId) as Y.Map<any> | undefined;
 }
 
 export function setElement(doc: Y.Doc, element: CanvasElement): void {
@@ -43,7 +43,7 @@ export function setElement(doc: Y.Doc, element: CanvasElement): void {
   // Flatten element into Y.Map entries
   for (const [key, value] of Object.entries(element)) {
     if (value === undefined) continue;
-    if (typeof value === 'object' && value !== null) {
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
       // Nested objects become nested Y.Maps
       const nested = new Y.Map();
       for (const [nk, nv] of Object.entries(value)) {

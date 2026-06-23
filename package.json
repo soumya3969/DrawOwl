@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Production-ready collaborative whiteboard platform",
+  "packageManager": "npm@10.8.1",
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:web\"",
     "dev:web": "npm --prefix packages/web run dev",
@@ -23,6 +24,10 @@
   ],
   "devDependencies": {
     "concurrently": "^9.1.0"
+  },
+  "overrides": {
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0"
   },
   "engines": {
     "node": ">=20.0.0"

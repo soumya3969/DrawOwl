@@ -9,7 +9,7 @@ import {
   Minus, ArrowRight, Type, Image, Frame, StickyNote,
   Undo2, Redo2, ZoomIn, ZoomOut, Grid3X3,
 } from 'lucide-react';
-import { clsx } from 'lucide-react';
+import { clsx } from 'clsx';
 
 interface ToolItem {
   type: ToolType;

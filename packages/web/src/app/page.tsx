@@ -50,7 +50,7 @@ export default function HomePage() {
 
   return (
     <CollaborationProvider
-      boardId="demo"
+      boardId="33333333-3333-3333-3333-333333333333"
       token="demo-token"
       socketUrl={process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:4000'}
       userName="User"
@@ -84,7 +84,7 @@ export default function HomePage() {
 
           {/* Canvas Area */}
           <div className="flex-1 relative overflow-hidden">
-            <Canvas boardId="demo" width={dimensions.width} height={dimensions.height} />
+            <Canvas boardId="33333333-3333-3333-3333-333333333333" width={dimensions.width} height={dimensions.height} />
             <Toolbar />
           </div>
 

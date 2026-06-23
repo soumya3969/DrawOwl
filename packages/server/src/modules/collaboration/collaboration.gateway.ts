@@ -16,13 +16,13 @@ import { Repository } from 'typeorm';
 import { Board } from '../boards/entities/board.entity';
 import { Collaborator } from '../boards/entities/collaborator.entity';
 import {
-  ServerToClientEvents, ClientToClientEvents,
+  ServerToClientEvents,
   UserPresence, AwarenessState,
 } from '@drawflow/shared';
 
-// Typed Socket.IO
-type DrawFlowServer = Server<ClientToClientEvents, ServerToClientEvents>;
-type DrawFlowSocket = Socket<ClientToClientEvents, ServerToClientEvents>;
+// Typed Socket.IO — use any for both directions since we have custom Yjs/awareness events
+type DrawFlowServer = Server<any, any>;
+type DrawFlowSocket = Socket<any, any>;
 
 // Per-board room state
 interface BoardRoom {

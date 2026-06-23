@@ -19,13 +19,13 @@ const mockFolders = [
 ];
 
 const mockBoards = [
-  { id: 'b-1', title: 'Product Roadmap Q1', folderId: 'f-1', updatedAt: '2h ago', collaborators: 3, starred: true },
-  { id: 'b-2', title: 'User Research Findings', folderId: 'f-1', updatedAt: '1d ago', collaborators: 2, starred: false },
-  { id: 'b-3', title: 'API Architecture', folderId: 'f-2', updatedAt: '3h ago', collaborators: 5, starred: true },
-  { id: 'b-4', title: 'Design System v2', folderId: 'f-3', updatedAt: '5h ago', collaborators: 4, starred: false },
-  { id: 'b-5', title: 'Sprint Planning', folderId: 'f-4', updatedAt: '1h ago', collaborators: 6, starred: false },
-  { id: 'b-6', title: 'Quick Sketch', folderId: null, updatedAt: '30m ago', collaborators: 1, starred: false },
-  { id: 'b-7', title: 'Meeting Notes', folderId: null, updatedAt: '2d ago', collaborators: 2, starred: false },
+  { id: 'b1111111-1111-1111-1111-111111111111', title: 'Product Roadmap Q1', folderId: 'f-1', updatedAt: '2h ago', collaborators: 3, starred: true },
+  { id: 'b2222222-2222-2222-2222-222222222222', title: 'User Research Findings', folderId: 'f-1', updatedAt: '1d ago', collaborators: 2, starred: false },
+  { id: 'b3333333-3333-3333-3333-333333333333', title: 'API Architecture', folderId: 'f-2', updatedAt: '3h ago', collaborators: 5, starred: true },
+  { id: 'b4444444-4444-4444-4444-444444444444', title: 'Design System v2', folderId: 'f-3', updatedAt: '5h ago', collaborators: 4, starred: false },
+  { id: 'b5555555-5555-5555-5555-555555555555', title: 'Sprint Planning', folderId: 'f-4', updatedAt: '1h ago', collaborators: 6, starred: false },
+  { id: 'b6666666-6666-6666-6666-666666666666', title: 'Quick Sketch', folderId: null, updatedAt: '30m ago', collaborators: 1, starred: false },
+  { id: 'b7777777-7777-7777-7777-777777777777', title: 'Meeting Notes', folderId: null, updatedAt: '2d ago', collaborators: 2, starred: false },
 ];
 
 type ViewMode = 'grid' | 'list';

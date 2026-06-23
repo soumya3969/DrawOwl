@@ -145,6 +145,49 @@ export function Canvas({ boardId, width, height, token = 'demo-token' }: CanvasP
     // Drawing tools
     if (['pencil', 'pen', 'marker', 'highlighter'].includes(tool.activeTool)) {
       setCurrentPoints([canvasPoint]);
+      useCanvasStore.getState().setIsDrawing(true);
+      return;
+    }
+
+    // Text tool
+    if (tool.activeTool === 'text') {
+      const id = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const element: CanvasElement = {
+        id,
+        type: 'text',
+        name: 'Text',
+        x: canvasPoint.x,
+        y: canvasPoint.y,
+        width: 150,
+        height: 30,
+        rotation: 0,
+        opacity: tool.opacity,
+        isLocked: false,
+        isVisible: true,
+        isDeleted: false,
+        layerId: useCanvasStore.getState().activeLayerId,
+        groupId: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: 'local',
+        updatedBy: 'local',
+        zIndex: useCanvasStore.getState().elements.length,
+        metadata: {},
+        text: 'Double click to edit',
+        style: {
+          color: tool.color,
+          fontSize: tool.fontSize,
+          fontFamily: tool.fontFamily,
+          fontWeight: 400,
+          fontStyle: 'normal',
+          textAlign: 'left',
+          lineHeight: 1.2,
+        },
+      } as any;
+      
+      useCanvasStore.getState().addElement(element);
+      useCanvasStore.getState().setActiveTool('select');
+      useCanvasStore.getState().selectElement(element.id, false);
       return;
     }
 
@@ -221,43 +264,46 @@ export function Canvas({ boardId, width, height, token = 'demo-token' }: CanvasP
     }
 
     // Finish freehand drawing
-    if (isDrawing && currentPoints.length > 1) {
-      const id = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      const element: CanvasElement = {
-        id,
-        type: 'freehand',
-        name: 'Drawing',
-        x: Math.min(...currentPoints.map((p) => p.x)),
-        y: Math.min(...currentPoints.map((p) => p.y)),
-        width: Math.max(...currentPoints.map((p) => p.x)) - Math.min(...currentPoints.map((p) => p.x)),
-        height: Math.max(...currentPoints.map((p) => p.y)) - Math.min(...currentPoints.map((p) => p.y)),
-        rotation: 0,
-        opacity: tool.opacity,
-        isLocked: false,
-        isVisible: true,
-        isDeleted: false,
-        layerId: state.activeLayerId,
-        groupId: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        createdBy: 'local',
-        updatedBy: 'local',
-        zIndex: state.elements.length,
-        metadata: {},
-        points: currentPoints,
-        pressures: currentPoints.map(() => 1),
-        style: {
-          strokeColor: tool.color,
-          strokeWidth: tool.strokeWidth,
+    if (isDrawing) {
+      if (currentPoints.length > 1) {
+        const id = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        const element: CanvasElement = {
+          id,
+          type: 'freehand',
+          name: 'Drawing',
+          x: Math.min(...currentPoints.map((p) => p.x)),
+          y: Math.min(...currentPoints.map((p) => p.y)),
+          width: Math.max(...currentPoints.map((p) => p.x)) - Math.min(...currentPoints.map((p) => p.x)),
+          height: Math.max(...currentPoints.map((p) => p.y)) - Math.min(...currentPoints.map((p) => p.y)),
+          rotation: 0,
           opacity: tool.opacity,
-          tool: tool.activeTool as any,
-        },
-        isClosed: false,
-        simplifyTolerance: 1.0,
-      } as any;
+          isLocked: false,
+          isVisible: true,
+          isDeleted: false,
+          layerId: state.activeLayerId,
+          groupId: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          createdBy: 'local',
+          updatedBy: 'local',
+          zIndex: state.elements.length,
+          metadata: {},
+          points: currentPoints,
+          pressures: currentPoints.map(() => 1),
+          style: {
+            strokeColor: tool.color,
+            strokeWidth: tool.strokeWidth,
+            opacity: tool.opacity,
+            tool: tool.activeTool as any,
+          },
+          isClosed: false,
+          simplifyTolerance: 1.0,
+        } as any;
 
-      addElement(element);
+        addElement(element);
+      }
       setCurrentPoints([]);
+      useCanvasStore.getState().setIsDrawing(false);
       return;
     }
 
@@ -480,7 +526,7 @@ export function Canvas({ boardId, width, height, token = 'demo-token' }: CanvasP
 
         {/* Live Cursors (Yjs-aware) */}
         <Layer listening={false}>
-          <LiveCursors cursors={transform} />
+          <LiveCursors transform={transform} />
         </Layer>
 
         {/* Legacy Remote Cursors (Socket.IO fallback) */}
@@ -488,6 +534,9 @@ export function Canvas({ boardId, width, height, token = 'demo-token' }: CanvasP
           <RemoteCursors cursors={remoteCursors} transform={transform} />
         </Layer>
       </Stage>
+
+      {/* HTML Overlay for Text Editing */}
+      <div id="drawflow-overlay" className="absolute top-0 left-0 w-full h-full pointer-events-none" />
 
       {/* Zoom indicator */}
       <div className="absolute bottom-4 right-4 bg-surface-800/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs font-mono">

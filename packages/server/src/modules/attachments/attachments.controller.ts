@@ -73,14 +73,7 @@ export class AttachmentsController {
   @ApiOperation({ summary: 'Upload a file directly (max 10MB)' })
   async uploadFile(
     @CurrentUser('id') userId: string,
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          // File size and type validation is handled in the service
-        ],
-      }),
-    )
-    file: Express.Multer.File,
+    @UploadedFile() file: any,
     @Body('boardId') boardId: string,
     @Body('elementId') elementId?: string,
   ) {

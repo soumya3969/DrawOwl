@@ -5,8 +5,8 @@
 
 import { MigrationInterface, QueryRunner, Table, TableIndex, TableForeignKey } from 'typeorm';
 
-export class InitialSchema001 implements MigrationInterface {
-  name = 'InitialSchema001';
+export class InitialSchema1700000000000 implements MigrationInterface {
+  name = 'InitialSchema1700000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Enable required extensions
@@ -272,7 +272,7 @@ export class InitialSchema001 implements MigrationInterface {
           { name: 'version', type: 'integer', default: 1 },
           { name: 'last_edited_at', type: 'timestamptz', isNullable: true },
           { name: 'last_edited_by', type: 'uuid', isNullable: true },
-          { name: 'tags', type: 'text', isArray: true, default: '{}' },
+          { name: 'tags', type: 'text', isArray: true, default: "'{}'" },
           { name: 'metadata', type: 'jsonb', default: "'{}'" },
           { name: 'created_by', type: 'uuid', isNullable: false },
           { name: 'archived_at', type: 'timestamptz', isNullable: true },
@@ -318,8 +318,8 @@ export class InitialSchema001 implements MigrationInterface {
       new TableIndex({ name: 'idx_boards_visibility', columnNames: ['visibility'] }),
       new TableIndex({ name: 'idx_boards_created_by', columnNames: ['created_by'] }),
       new TableIndex({ name: 'idx_boards_last_edited', columnNames: ['last_edited_at'] }),
-      new TableIndex({ name: 'idx_boards_tags', columnNames: ['tags'], using: 'gin' }),
-      new TableIndex({ name: 'idx_boards_content', columnNames: ['content'], using: 'gin' }),
+      new TableIndex({ name: 'idx_boards_tags', columnNames: ['tags'] }),
+      new TableIndex({ name: 'idx_boards_content', columnNames: ['content'] }),
     ]);
 
     // ========================================
@@ -665,7 +665,7 @@ export class InitialSchema001 implements MigrationInterface {
     }
   }
 
-  public async down(queryQueryRunner: QueryRunner): Promise<void> {
+  public async down(qr: QueryRunner): Promise<void> {
     const tables = [
       'audit_logs', 'comment_reactions', 'comments', 'attachments',
       'board_invites', 'collaborators', 'board_versions', 'boards',
@@ -673,8 +673,8 @@ export class InitialSchema001 implements MigrationInterface {
       'auth_accounts', 'users',
     ];
     for (const table of tables) {
-      await queryRunner.dropTable(table, true, true, true);
+      await qr.dropTable(table, true, true, true);
     }
-    await queryRunner.query(`DROP FUNCTION IF EXISTS update_updated_at_column()`);
+    await qr.query(`DROP FUNCTION IF EXISTS update_updated_at_column()`);
   }
 }
